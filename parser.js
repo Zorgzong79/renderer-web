@@ -37,10 +37,11 @@ function evaluate(node, x, y, z) {
 
 function parsePrimary(expr, pos) {
     while (pos < expr.length && expr[pos] === ' ') pos++;
-    if (expr[pos] === '-') {
+        if (expr[pos] === '-' && (pos === 0 || '(+*/-^'.includes(expr[pos-1]))) {
         pos++;
         const [operand, newPos] = parsePrimary(expr, pos);
         const zero = makeNode('number');
+        zero.value = 0;
         const node = makeNode('operator');
         node.op = '-';
         node.left = zero;
