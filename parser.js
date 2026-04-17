@@ -47,9 +47,9 @@ function parsePrimary(expr, pos) {
         node.right = operand;
         return [node, newPos];
     }
-    if (!isNaN(expr[pos]) && expr[pos] !== ' ' || expr[pos] === '.') {
+    if (/[0-9]/.test(expr[pos]) || expr[pos] === '.') {
         let start = pos;
-        while (pos < expr.length && (!isNaN(expr[pos]) && expr[pos] !== ' ' || expr[pos] === '.')) pos++;
+        while (pos < expr.length && (/[0-9]/.test(expr[pos]) || expr[pos] === '.')) pos++;
         const node = makeNode('number');
         node.value = parseFloat(expr.slice(start, pos));
         return [node, pos];
