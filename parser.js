@@ -2,13 +2,13 @@ function makeNode(type) {
     return { type, value: 0, varName: '', op: '', func: '', left: null, right: null, child: null };
 }
 
-function evaluate(node, x, y) {
+function evaluate(node, x, y, z) {
     if (node === null) return 0;
     if (node.type === 'number') return node.value;
-    if (node.type === 'variable') return node.varName === 'x' ? x : y;
+    if (node.type === 'variable') return node.varName === 'x' ? x : node.varName === 'y' ? y : z;
     if (node.type === 'operator') {
-        const left = evaluate(node.left, x, y);
-        const right = evaluate(node.right, x, y);
+        const left = evaluate(node.left, x, y, z);
+        const right = evaluate(node.right, x, y, z);
         if (node.op === '+') return left + right;
         if (node.op === '-') return left - right;
         if (node.op === '*') return left * right;
@@ -16,13 +16,21 @@ function evaluate(node, x, y) {
         if (node.op === '^') return Math.pow(left, right);
     }
     if (node.type === 'function') {
-        const n = evaluate(node.child, x, y);
+        const n = evaluate(node.child, x, y, z);
         if (node.func === 'sin') return Math.sin(n);
         if (node.func === 'cos') return Math.cos(n);
         if (node.func === 'tan') return Math.tan(n);
         if (node.func === 'sqrt') return Math.sqrt(n);
         if (node.func === 'sign') return n > 0 ? 1 : n < 0 ? -1 : 0;
         if (node.func === 'abs') return Math.abs(n);
+        if (node.func === 'floor') return Math.floor(n);
+        if (node.func === 'ceil') return Math.ceil(n);
+        if (node.func === 'round') return Math.round(n);
+        if (node.func === 'log') return Math.log(n);
+        if (node.func === 'exp') return Math.exp(n);
+        if (node.func === 'asin') return Math.asin(n);
+        if (node.func === 'acos') return Math.acos(n);
+        if (node.func === 'atan') return Math.atan(n);
     }
     return 0;
 }
@@ -46,7 +54,7 @@ function parsePrimary(expr, pos) {
         node.value = parseFloat(expr.slice(start, pos));
         return [node, pos];
     }
-    if (expr[pos] === 'x' || expr[pos] === 'y') {
+    if (expr[pos] === 'x' || expr[pos] === 'y' || expr[pos] === 'z') {
         const node = makeNode('variable');
         node.varName = expr[pos];
         return [node, pos + 1];
